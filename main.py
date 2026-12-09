@@ -5,12 +5,15 @@ INPUT_DIR / OUTPUT_DIR env vars override the directories (local testing).
 
 Algorithm: one Dijkstra (binary heap) per distinct query source, with
 early stop once every distinct target of that source is settled.
-CSR adjacency in flat lists; generation-stamp distance array (no O(N)
-re-initialisation per source); repeated (s, t) pairs answered once.
-Exact Python integers throughout (answers can exceed 2**53).
+Adjacency as per-node lists of (v, w) tuples; generation-stamp distance
+array (no O(N) re-initialisation per source); repeated (s, t) pairs
+answered once. Dial buckets replace the heap when the maximum edge
+weight is at most 64. Exact Python integers throughout (answers can
+exceed 2**53).
 """
 
 import os
+from collections import deque
 from heapq import heappop, heappush
 
 INF_STAMP = 0  # dist[] is only valid where seen[] == current generation
@@ -78,11 +81,11 @@ def solve_case(nums):
         dist[src] = 0
         seen[src] = gen
         rem = len(tmap)
+        tget = tmap.get
         if mw <= 64:
             # Dial buckets: weights in [0, mw]; any queued distance lies in
             # [cur_d, cur_d + mw], so mw+1 circular buckets suffice.
             # `nonempty` counts non-empty buckets (O(1) emptiness test).
-            from collections import deque
             nb = mw + 1
             buckets = [deque() for _ in range(nb)]
             buckets[0].append(src)
@@ -98,7 +101,7 @@ def solve_case(nums):
                     nonempty -= 1
                 if seen[u] != gen or dist[u] != cur_d:
                     continue
-                hit = tmap.get(u)
+                hit = tget(u)
                 if hit is not None:
                     for i in hit:
                         ans[i] = cur_d
@@ -120,7 +123,7 @@ def solve_case(nums):
             d, u = hpop(heap)
             if seen[u] != gen or dist[u] != d:
                 continue
-            hit = tmap.get(u)
+            hit = tget(u)
             if hit is not None:
                 for i in hit:
                     ans[i] = d

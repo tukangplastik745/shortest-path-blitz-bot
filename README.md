@@ -53,6 +53,11 @@ override `/input` and `/output`.
   ~0.12 s wall locally (Python 3.12 on this machine; graders run
   Python 3.13). Full timings are in `TEST-REPORT.md` (kept outside
   this repo).
+- Final revision (hoisted `deque` import, locally bound target lookup,
+  corrected module docstring) re-verified end to end: all 4 kit
+  examples byte-exact again, plus the edge cases, 30 randomised graphs
+  and the large synthetic cases all match the independent checkers,
+  with no timing regression.
 
 ## License
 
